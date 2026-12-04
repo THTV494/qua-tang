@@ -1,8 +1,8 @@
 name: Set up Supabase (database + AI function)
 
 # Runs when the supabase/ folder changes, or manually from the Actions tab.
-# Needs repository secrets: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, ANTHROPIC_API_KEY
-# Optional secret: ALLOWED_EMAIL (only this account may use the AI)
+# Needs repository secrets: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF
+# Optional (paid AI only): ANTHROPIC_API_KEY, ALLOWED_EMAIL
 on:
   push:
     branches: [main]
@@ -15,6 +15,7 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      HAS_AI: ${{ secrets.ANTHROPIC_API_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
@@ -31,6 +32,7 @@ jobs:
             --data @/tmp/body.json
 
       - name: Save Claude API key as a Supabase secret
+        if: env.HAS_AI == 'true'
         run: |
           supabase secrets set --remote="$PROJECT_REF" ANTHROPIC_API_KEY="${{ secrets.ANTHROPIC_API_KEY }}"
           if [ -n "${{ secrets.ALLOWED_EMAIL }}" ]; then
@@ -38,4 +40,5 @@ jobs:
           fi
 
       - name: Deploy AI function
+        if: env.HAS_AI == 'true'
         run: supabase functions deploy suggest-gifts --remote="$PROJECT_REF" --no-verify-jwt --use-api

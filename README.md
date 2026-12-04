@@ -5,7 +5,7 @@ Web app cá nhân gợi ý quà cho người thân, bạn bè vào các dịp Ch
 **Tính năng**
 - Lưu danh sách người nhận: quan hệ, tuổi, giới tính, sở thích, ghi chú.
 - **Gợi ý nhanh** (miễn phí): chọn tối đa 5 món từ danh sách quà phổ biến ở Mỹ theo tuổi, sở thích, ngân sách, dịp lễ; có lọc "đang hot".
-- **Hỏi AI** (Claude): mô tả tự do người nhận, AI gợi ý 5 món kèm lý do.
+- **Hỏi AI** (miễn phí): mô tả tự do người nhận, app soạn sẵn câu hỏi và mở trong Claude.ai bằng tài khoản Claude của bạn (gói Free cũng dùng được). AI gợi ý 5 món kèm lý do và link mua.
 - Mỗi món có link tìm mua ở Amazon, Walmart, Target, Costco, eBay, Etsy, Macy's, Sephora, Ulta, Best Buy… (link tìm kiếm đã lọc theo ngân sách khi cửa hàng hỗ trợ).
 - Lưu lịch sử đã tặng gì cho ai, năm nào; lần sau không gợi ý trùng.
 
@@ -13,7 +13,9 @@ Dữ liệu nằm trong Supabase của bạn, chỉ tài khoản của bạn đ�
 
 ---
 
-## Cài đặt (làm 1 lần, khoảng 15 phút)
+## Cài đặt (làm 1 lần, khoảng 10 phút, hoàn toàn miễn phí)
+
+GitHub Pages và Supabase gói Free đều không tốn tiền.
 
 ### 1. Supabase
 1. Vào [supabase.com/dashboard](https://supabase.com/dashboard) → **New project** (gói Free là đủ). Đặt tên `qua-tang`, chọn vùng `East US` hoặc gần bạn.
@@ -24,13 +26,7 @@ Dữ liệu nằm trong Supabase của bạn, chỉ tài khoản của bạn đ�
 4. Khóa đăng ký mới (để chỉ mình bạn dùng): **Authentication → Sign In / Providers** → tắt **Allow new users to sign up** → Save.
 5. Tạo access token để GitHub tự cài database và AI: [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens) → **Generate new token** → copy.
 
-### 2. Claude API key (cho chế độ AI)
-1. Vào [platform.claude.com](https://platform.claude.com) → đăng ký/đăng nhập → **Billing**: nạp ít nhất $5.
-2. **API Keys → Create Key** → copy (dạng `sk-ant-...`).
-
-Mỗi lần hỏi AI tốn khoảng 3–5 cent. Chế độ Gợi ý nhanh không tốn gì.
-
-### 3. Thêm khóa vào GitHub
+### 2. Thêm khóa vào GitHub
 Repo này → **Settings → Secrets and variables → Actions → New repository secret**, thêm lần lượt:
 
 | Tên secret | Giá trị |
@@ -39,10 +35,8 @@ Repo này → **Settings → Secrets and variables → Actions → New repositor
 | `VITE_SUPABASE_ANON_KEY` | Publishable / anon key ở bước 1.2 |
 | `SUPABASE_PROJECT_REF` | Project ref (phần `abcd1234`) |
 | `SUPABASE_ACCESS_TOKEN` | Token ở bước 1.5 |
-| `ANTHROPIC_API_KEY` | Claude API key ở bước 2 |
-| `ALLOWED_EMAIL` | (tuỳ chọn) email đăng nhập của bạn, chỉ email này được dùng AI |
 
-### 4. Bật GitHub Pages và chạy
+### 3. Bật GitHub Pages và chạy
 1. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 2. Tab **Actions** → chọn **Set up Supabase (database + AI function)** → **Run workflow**. Chờ dấu ✅.
 3. Tab **Actions** → chọn **Deploy website (GitHub Pages)** → **Run workflow**. Chờ dấu ✅.
@@ -51,6 +45,9 @@ Repo này → **Settings → Secrets and variables → Actions → New repositor
    - Android: Chrome → ⋮ → **Add to Home screen**.
 
 ---
+
+## (Tuỳ chọn, trả phí) AI ngay trong app
+Nếu sau này muốn AI trả kết quả ngay trong app thay vì mở Claude.ai: tạo API key tại [platform.claude.com](https://platform.claude.com) (nạp tối thiểu $5, mỗi lần hỏi khoảng 3–5 cent), thêm secret `ANTHROPIC_API_KEY` (và tuỳ chọn `ALLOWED_EMAIL`) rồi chạy lại 2 workflow. Không thêm thì app giữ chế độ miễn phí.
 
 ## Sửa / thêm ý tưởng quà
 Danh sách quà nằm ở `src/data/catalog.ts`. Mỗi dòng là một món: tên tiếng Anh (dùng để tìm trên cửa hàng), tên tiếng Việt, giá tham khảo, độ tuổi, sở thích phù hợp, cửa hàng. Sửa xong commit lên `main`, web tự cập nhật.

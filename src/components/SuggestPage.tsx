@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
-import { suggestWithAI } from '../lib/ai'
+import { apiAiEnabled, claudeAiUrl, suggestWithAI } from '../lib/ai'
 import { addGift } from '../lib/db'
 import { BUDGET_PRESETS, OCCASIONS, interestLabel, relationshipLabel } from '../lib/labels'
 import { suggestFromCatalog } from '../lib/suggest'
-import { isDemo } from '../lib/supabase'
 import type { Budget, GiftRecord, Occasion, Profile, Recipient, Suggestion } from '../lib/types'
 import { ProfileFields, emptyProfile } from './ProfileFields'
 import { SuggestionCard } from './SuggestionCard'
@@ -61,6 +60,20 @@ export function SuggestPage({ recipients, gifts, onGiftSaved }: Props) {
     }
     if (who === 'quick' && !description.trim() && quick.interests.length === 0 && !quick.age) {
       setError('Hãy mô tả người nhận vài câu để AI hiểu họ hơn.')
+      return
+    }
+    if (!apiAiEnabled) {
+      const url = claudeAiUrl(
+        {
+          profile: who === 'quick' && !quick.age && quick.interests.length === 0 ? undefined : profile,
+          description: description.trim() || undefined,
+          occasion,
+          budget,
+          pastGifts,
+        },
+        interestLabel,
+      )
+      window.open(url, '_blank', 'noopener')
       return
     }
     setLoading(true)
@@ -182,7 +195,7 @@ export function SuggestPage({ recipients, gifts, onGiftSaved }: Props) {
           <>
             <p className="hint">
               Mô tả tự do người nhận bằng tiếng Việt hoặc tiếng Anh, AI sẽ gợi ý tối đa 5 món kèm lý do.
-              {isDemo && ' (Cần cài Supabase + Claude API key để dùng.)'}
+              {!apiAiEnabled && ' Câu hỏi sẽ mở trong Claude.ai bằng tài khoản Claude của bạn, miễn phí.'}
             </p>
             <textarea
               rows={4}
@@ -193,7 +206,7 @@ export function SuggestPage({ recipients, gifts, onGiftSaved }: Props) {
           </>
         )}
         <button className="btn primary" onClick={() => run(false)} disabled={loading}>
-          {loading ? 'AI đang suy nghĩ…' : '🎁 Gợi ý 5 món quà'}
+          {loading ? 'AI đang suy nghĩ…' : mode === 'ai' && !apiAiEnabled ? '✨ Hỏi Claude.ai (miễn phí)' : '🎁 Gợi ý 5 món quà'}
         </button>
         {error && <p className="error">{error}</p>}
       </section>
