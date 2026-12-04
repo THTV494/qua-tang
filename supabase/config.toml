@@ -1,0 +1,7 @@
+# Local id only (not your cloud project).
+project_id = "qua-tang"
+
+# Minimal config used when deploying the edge function.
+# JWT is checked inside the function (supports both legacy and new Supabase API keys).
+[functions.suggest-gifts]
+verify_jwt = false
